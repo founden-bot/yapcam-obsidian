@@ -46,7 +46,6 @@ try {
   const trust = page.getByRole("button", { name: /trust author/i });
   await trust.click({ timeout: 8000 }).catch(() => console.log("no trust question"));
   await page.keyboard.press("Escape");
-  await page.evaluate(() => { window.app.setting.open(); window.app.setting.close(); });
   await until("the plugin", () => page.evaluate(() => Boolean(window.app.plugins.plugins["yapcam-teleprompter"])));
   const run = (id) => page.evaluate((command) => window.app.commands.executeCommandById(`yapcam-teleprompter:${command}`), id);
 
@@ -91,8 +90,16 @@ try {
   await stage.press("Home");
   assert.equal(await top(), 0);
 
+  // Under Xvfb, Obsidian 1.16 tracks activeWindow via window focus; clicking the tab header ensures modals attach here.
+  await page.locator(".workspace-tab-header.is-active").first().click();
   await run("insert-script");
-  await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
+  const opened = await page.locator(".yapcam-pick").first().waitFor({ timeout: 3000 }).then(() => true, () => false);
+  if (!opened) {
+    console.log("pages before fallback:", browser.contexts().flatMap((c) => c.pages()).length, "activeWin:", await page.evaluate(() => window.activeWindow === window));
+    await page.evaluate(() => { window.app.setting.open(); window.app.setting.close(); });
+    await run("insert-script");
+    await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
+  }
   assert.equal(await page.locator(".yapcam-pick").count(), 11);
   await page.screenshot({ path: "shots/scripts.png" });
   await page.keyboard.type("listing");
