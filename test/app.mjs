@@ -92,24 +92,24 @@ try {
 
   const diag = await page.evaluate(() => {
     const plugin = window.app.plugins.plugins["yapcam-teleprompter"];
-    const cmd = window.app.commands.commands["yapcam-teleprompter:insert-script"];
     const out = {
-      hasPickScript: typeof plugin?.pickScript,
-      cmdFn: cmd?.callback?.toString(),
-      bodyBefore: [...document.body.children].map((c) => c.tagName + "." + c.className),
-      countBefore: document.querySelectorAll("*").length,
-      scopeCountBefore: window.app.keymap?.scopeStack?.length,
-      activeTag: document.activeElement?.tagName + "." + document.activeElement?.className,
+      pages: window.app.workspace.floatingSplit?.children?.length ?? 0,
+      settingProtoOpen: Object.getPrototypeOf(window.app.setting)?.open?.toString()?.slice(0, 600),
+      settingGrandOpen: Object.getPrototypeOf(Object.getPrototypeOf(window.app.setting))?.open?.toString()?.slice(0, 600),
+      pickScriptStr: plugin.pickScript?.toString(),
+      language: plugin.language,
+      wpm: plugin.settings?.wpm,
     };
-    try {
-      cmd.callback();
-      out.bodyAfter = [...document.body.children].map((c) => c.tagName + "." + c.className);
-      out.countAfter = document.querySelectorAll("*").length;
-      out.scopeCountAfter = window.app.keymap?.scopeStack?.length;
-      out.allModalLike = [...document.querySelectorAll("[class*='modal'], [class*='prompt'], [class*='suggest'], [class*='yapcam']")].map((el) => el.tagName + "." + el.className);
-    } catch (e) {
-      out.err = String(e?.stack || e);
-    }
+    window.app.commands.executeCommandById("command-palette:open");
+    out.afterCmdPalette = [...document.body.children].map((c) => c.tagName + "." + c.className);
+    out.cmdPaletteDom = document.querySelector(".prompt")?.className ?? null;
+    window.app.setting.open();
+    out.afterSetting = [...document.body.children].map((c) => c.tagName + "." + c.className);
+    out.settingModal = document.querySelector(".modal-container")?.className ?? null;
+    window.app.setting.close();
+    plugin.pickScript();
+    out.afterPick = [...document.body.children].map((c) => c.tagName + "." + c.className);
+    out.afterPickShadow = [...document.querySelectorAll(".prompt, .modal-container, .yapcam-pick")].map((e) => e.className);
     return out;
   });
   console.log("insert-script diag:", JSON.stringify(diag, null, 2));
