@@ -90,13 +90,16 @@ try {
   await stage.press("Home");
   assert.equal(await top(), 0);
 
-  const insertRes = await run("insert-script");
-  console.log("insert-script returned:", insertRes, "prompts:", await page.evaluate(() => ({
-    prompt: document.querySelector(".prompt")?.outerHTML.slice(0, 800) ?? null,
-    modals: document.querySelectorAll(".modal-container").length,
-    picks: document.querySelectorAll(".yapcam-pick").length,
-    cmds: Object.keys(window.app.commands.commands).filter((k) => k.startsWith("yapcam")),
-  })));
+  const diag = await page.evaluate(() => {
+    const cmd = window.app.commands.commands["yapcam-teleprompter:insert-script"];
+    try {
+      cmd.callback();
+      return { ok: true, last: document.body.lastElementChild?.outerHTML.slice(0, 600), modals: document.querySelectorAll(".modal-container").length };
+    } catch (e) {
+      return { ok: false, err: String(e?.stack || e) };
+    }
+  });
+  console.log("insert-script diag:", JSON.stringify(diag));
   await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
   assert.equal(await page.locator(".yapcam-pick").count(), 11);
   await page.screenshot({ path: "shots/scripts.png" });
