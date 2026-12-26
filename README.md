@@ -58,3 +58,10 @@ Found a problem? [Open an issue](https://github.com/founden-bot/yapcam-obsidian/
 ## License
 
 [MIT](LICENSE)
+## Companion Creator Workflows (2027)
+
+- **Apple Shortcuts Pack (iPhone, iPad & Mac):** [yapcam.cc/shortcuts](https://yapcam.cc/shortcuts) (1-tap Share Sheet from Apple Notes, ChatGPT, Notion, and Safari straight to iPhone 4K camera)
+- **Alfred Workflow for macOS:** [yapcam.cc/alfred](https://yapcam.cc/alfred) (type `yc` for live 157 WPM timing and instant handoff)
+- **VS Code, Cursor & Windsurf Extension (`.vsix`):** [yapcam.cc/vscode](https://yapcam.cc/vscode) (live status-bar WPM skipping frontmatter and code blocks)
+- **Obsidian & Logseq Plugins (MIT):** [yapcam.cc/obsidian](https://yapcam.cc/obsidian) | [yapcam.cc/logseq](https://yapcam.cc/logseq)
+- **YapCam for iPhone, iPad & Apple Silicon Mac:** [App Store](https://apps.apple.com/app/id6809358324) (codes `START2027` for 1 month free Yearly or `JAN2027` for 2 weeks free Monthly through Jan 31, 2027)
