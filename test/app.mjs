@@ -46,6 +46,7 @@ try {
   const trust = page.getByRole("button", { name: /trust author/i });
   await trust.click({ timeout: 8000 }).catch(() => console.log("no trust question"));
   await page.keyboard.press("Escape");
+  await page.evaluate(() => { window.app.setting.open(); window.app.setting.close(); });
   await until("the plugin", () => page.evaluate(() => Boolean(window.app.plugins.plugins["yapcam-teleprompter"])));
   const run = (id) => page.evaluate((command) => window.app.commands.executeCommandById(`yapcam-teleprompter:${command}`), id);
 
@@ -90,29 +91,7 @@ try {
   await stage.press("Home");
   assert.equal(await top(), 0);
 
-  const diag = await page.evaluate(() => {
-    const plugin = window.app.plugins.plugins["yapcam-teleprompter"];
-    const out = {
-      pages: window.app.workspace.floatingSplit?.children?.length ?? 0,
-      settingProtoOpen: Object.getPrototypeOf(window.app.setting)?.open?.toString()?.slice(0, 600),
-      settingGrandOpen: Object.getPrototypeOf(Object.getPrototypeOf(window.app.setting))?.open?.toString()?.slice(0, 600),
-      pickScriptStr: plugin.pickScript?.toString(),
-      language: plugin.language,
-      wpm: plugin.settings?.wpm,
-    };
-    window.app.commands.executeCommandById("command-palette:open");
-    out.afterCmdPalette = [...document.body.children].map((c) => c.tagName + "." + c.className);
-    out.cmdPaletteDom = document.querySelector(".prompt")?.className ?? null;
-    window.app.setting.open();
-    out.afterSetting = [...document.body.children].map((c) => c.tagName + "." + c.className);
-    out.settingModal = document.querySelector(".modal-container")?.className ?? null;
-    window.app.setting.close();
-    plugin.pickScript();
-    out.afterPick = [...document.body.children].map((c) => c.tagName + "." + c.className);
-    out.afterPickShadow = [...document.querySelectorAll(".prompt, .modal-container, .yapcam-pick")].map((e) => e.className);
-    return out;
-  });
-  console.log("insert-script diag:", JSON.stringify(diag, null, 2));
+  await run("insert-script");
   await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
   assert.equal(await page.locator(".yapcam-pick").count(), 11);
   await page.screenshot({ path: "shots/scripts.png" });
@@ -121,9 +100,14 @@ try {
   await until("the new note", () => page.evaluate(() => window.app.workspace.getActiveFile()?.basename === "Real estate listing tour"));
 
   await page.evaluate(() => { window.app.setting.open(); window.app.setting.openTabById("yapcam-teleprompter"); });
-  await page.getByText("Reading speed").waitFor();
-  await page.screenshot({ path: "shots/settings.png" });
-  await page.keyboard.press("Escape");
+  const settingsPage = await until("the settings tab", async () => {
+    for (const one of browser.contexts().flatMap((context) => context.pages())) {
+      if (await one.getByText("Reading speed").isVisible().catch(() => false)) return one;
+    }
+    return null;
+  }, 15);
+  await settingsPage.screenshot({ path: "shots/settings.png" });
+  await page.evaluate(() => window.app.setting.close());
   await run("send-to-phone");
   await page.getByRole("button", { name: "Make the link" }).waitFor();
   await page.screenshot({ path: "shots/phone.png" });
