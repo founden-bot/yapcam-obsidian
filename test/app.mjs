@@ -93,22 +93,20 @@ try {
   const diag = await page.evaluate(() => {
     const plugin = window.app.plugins.plugins["yapcam-teleprompter"];
     const cmd = window.app.commands.commands["yapcam-teleprompter:insert-script"];
-    const ob = window.require("obsidian");
     const out = {
+      hasPickScript: typeof plugin?.pickScript,
       cmdFn: cmd?.callback?.toString(),
-      modalOpen: ob.Modal?.prototype?.open?.toString()?.slice(0, 600),
-      suggestOpen: ob.SuggestModal?.prototype?.open?.toString()?.slice(0, 600),
-      fuzzyOpen: ob.FuzzySuggestModal?.prototype?.open?.toString()?.slice(0, 600),
-      activeDocMatch: window.activeDocument === document,
-      activeWinMatch: window.activeWindow === window,
-      bodyChildrenBefore: [...document.body.children].map((c) => c.className),
+      bodyBefore: [...document.body.children].map((c) => c.tagName + "." + c.className),
+      countBefore: document.querySelectorAll("*").length,
+      scopeCountBefore: window.app.keymap?.scopeStack?.length,
+      activeTag: document.activeElement?.tagName + "." + document.activeElement?.className,
     };
     try {
       cmd.callback();
-      out.bodyChildrenAfter = [...document.body.children].map((c) => c.className);
-      out.modals = document.querySelectorAll(".modal-container, .prompt, dialog").length;
-      out.picks = document.querySelectorAll(".yapcam-pick").length;
-      out.notices = [...document.querySelectorAll(".notice")].map((n) => n.textContent);
+      out.bodyAfter = [...document.body.children].map((c) => c.tagName + "." + c.className);
+      out.countAfter = document.querySelectorAll("*").length;
+      out.scopeCountAfter = window.app.keymap?.scopeStack?.length;
+      out.allModalLike = [...document.querySelectorAll("[class*='modal'], [class*='prompt'], [class*='suggest'], [class*='yapcam']")].map((el) => el.tagName + "." + el.className);
     } catch (e) {
       out.err = String(e?.stack || e);
     }
