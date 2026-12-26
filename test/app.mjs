@@ -41,7 +41,7 @@ try {
     for (const one of browser.contexts().flatMap((context) => context.pages())) if (await one.evaluate(() => Boolean(window.app?.workspace?.layoutReady))) return one;
     return null;
   });
-  page.on("console", (message) => { if (message.type() === "error") console.error("console:", message.text().slice(0, 400)); });
+  page.on("console", (message) => { if (message.type() === "error" || message.type() === "warning") console.error("console:", message.type(), message.text().slice(0, 400)); });
   page.on("pageerror", (error) => { console.error("page error:", error.message); process.exitCode = 1; });
   const trust = page.getByRole("button", { name: /trust author/i });
   await trust.click({ timeout: 8000 }).catch(() => console.log("no trust question"));
@@ -90,7 +90,13 @@ try {
   await stage.press("Home");
   assert.equal(await top(), 0);
 
-  await run("insert-script");
+  const insertRes = await run("insert-script");
+  console.log("insert-script returned:", insertRes, "prompts:", await page.evaluate(() => ({
+    prompt: document.querySelector(".prompt")?.outerHTML.slice(0, 800) ?? null,
+    modals: document.querySelectorAll(".modal-container").length,
+    picks: document.querySelectorAll(".yapcam-pick").length,
+    cmds: Object.keys(window.app.commands.commands).filter((k) => k.startsWith("yapcam")),
+  })));
   await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
   assert.equal(await page.locator(".yapcam-pick").count(), 11);
   await page.screenshot({ path: "shots/scripts.png" });

@@ -70,6 +70,10 @@
   background: var(--background-secondary);
 }
 
+body:not(.is-mobile) .yapcam-bar {
+  padding-bottom: 34px;
+}
+
 .yapcam-pace,
 .yapcam-left {
   font-size: var(--font-ui-small);
