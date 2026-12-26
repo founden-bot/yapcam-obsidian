@@ -14,7 +14,32 @@ Write your video script in Obsidian and read it to the camera from there. The pl
 
 It works on computers, phones and tablets, and speaks the language Obsidian is set to when that is one of the six.
 
-## Commands
+## Installation
+
+### From Obsidian Community Plugins
+
+1. Open **Settings** > **Community plugins** in Obsidian.
+2. Turn off **Restricted mode** if it is enabled.
+3. Click **Browse** and search for **YapCam Teleprompter**.
+4. Click **Install**, then **Enable**.
+
+### Manual installation
+
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest GitHub release](https://github.com/founden-bot/yapcam-obsidian/releases/latest).
+2. Create the folder `<your-vault>/.obsidian/plugins/yapcam-teleprompter/` and copy those three files into it.
+3. Reload Obsidian, then enable **YapCam Teleprompter** under **Settings** > **Community plugins**.
+
+## Usage
+
+1. Open any Markdown note containing your video script.
+2. Open the Command Palette (`Cmd/Ctrl + P`) and run **YapCam Teleprompter: Read this note in the teleprompter** (or select part of a note and run **Read in the teleprompter** from the editor menu).
+3. Position the teleprompter pane or pop-out window near your camera, adjust speed (words per minute), text size, column width, or mirror mode for a glass teleprompter, and press **Space** (or click) to start and pause scrolling.
+4. To start from a template, run **Insert a ready-made video script** and pick one of the 11 scripts in your language.
+5. For voice-following scroll in a browser or filming on a phone, run **Follow my voice (opens the browser teleprompter)** or **Film with this script on a phone**.
+
+Configure default reading speed (WPM), text size, and layout options under **Settings** > **YapCam Teleprompter**.
+
+### Commands
 
 | Command | What happens |
 | --- | --- |
@@ -58,6 +83,7 @@ Found a problem? [Open an issue](https://github.com/founden-bot/yapcam-obsidian/
 ## License
 
 [MIT](LICENSE)
+
 ## Companion Creator Workflows (2027)
 
 - **Apple Shortcuts Pack (iPhone, iPad & Mac):** [yapcam.cc/shortcuts](https://yapcam.cc/shortcuts) (1-tap Share Sheet from Apple Notes, ChatGPT, Notion, and Safari straight to iPhone 4K camera)
@@ -65,6 +91,7 @@ Found a problem? [Open an issue](https://github.com/founden-bot/yapcam-obsidian/
 - **VS Code, Cursor & Windsurf Extension (`.vsix`):** [yapcam.cc/vscode](https://yapcam.cc/vscode) (live status-bar WPM skipping frontmatter and code blocks)
 - **Obsidian & Logseq Plugins (MIT):** [yapcam.cc/obsidian](https://yapcam.cc/obsidian) | [yapcam.cc/logseq](https://yapcam.cc/logseq)
 - **YapCam for iPhone, iPad & Apple Silicon Mac:** [App Store](https://apps.apple.com/app/id6809358324) (codes `START2027` for 1 month free Yearly or `JAN2027` for 2 weeks free Monthly through Jan 31, 2027)
+
 ---
 
 <!-- jan2027-switcher-matrix -->
