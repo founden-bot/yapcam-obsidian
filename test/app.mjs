@@ -91,15 +91,30 @@ try {
   assert.equal(await top(), 0);
 
   const diag = await page.evaluate(() => {
+    const plugin = window.app.plugins.plugins["yapcam-teleprompter"];
     const cmd = window.app.commands.commands["yapcam-teleprompter:insert-script"];
+    const ob = window.require("obsidian");
+    const out = {
+      cmdFn: cmd?.callback?.toString(),
+      modalOpen: ob.Modal?.prototype?.open?.toString()?.slice(0, 600),
+      suggestOpen: ob.SuggestModal?.prototype?.open?.toString()?.slice(0, 600),
+      fuzzyOpen: ob.FuzzySuggestModal?.prototype?.open?.toString()?.slice(0, 600),
+      activeDocMatch: window.activeDocument === document,
+      activeWinMatch: window.activeWindow === window,
+      bodyChildrenBefore: [...document.body.children].map((c) => c.className),
+    };
     try {
       cmd.callback();
-      return { ok: true, last: document.body.lastElementChild?.outerHTML.slice(0, 600), modals: document.querySelectorAll(".modal-container").length };
+      out.bodyChildrenAfter = [...document.body.children].map((c) => c.className);
+      out.modals = document.querySelectorAll(".modal-container, .prompt, dialog").length;
+      out.picks = document.querySelectorAll(".yapcam-pick").length;
+      out.notices = [...document.querySelectorAll(".notice")].map((n) => n.textContent);
     } catch (e) {
-      return { ok: false, err: String(e?.stack || e) };
+      out.err = String(e?.stack || e);
     }
+    return out;
   });
-  console.log("insert-script diag:", JSON.stringify(diag));
+  console.log("insert-script diag:", JSON.stringify(diag, null, 2));
   await page.locator(".yapcam-pick").first().waitFor({ timeout: 8000 });
   assert.equal(await page.locator(".yapcam-pick").count(), 11);
   await page.screenshot({ path: "shots/scripts.png" });
